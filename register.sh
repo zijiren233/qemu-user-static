@@ -17,4 +17,11 @@ if [ "${1}" = "--reset" ]; then
     find /proc/sys/fs/binfmt_misc -type f -name 'qemu-*' -exec sh -c 'echo -1 > {}' \;
 fi
 
-exec ./qemu-binfmt-conf.sh --qemu-path "${QEMU_BIN_DIR}" "$@"
+./qemu-binfmt-conf.sh --qemu-path "${QEMU_BIN_DIR}" "$@"
+status=$?
+
+# Some kernels (e.g. Amazon Linux 2023) don't expose newly registered
+# binfmt entries until the mountpoint is touched.
+touch /proc/sys/fs/binfmt_misc 2>/dev/null || true
+
+exit $status
