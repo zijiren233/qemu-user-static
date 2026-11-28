@@ -97,7 +97,6 @@ export CPPFLAGS="$CPPFLAGS -O2"
     --disable-tools \
     --enable-strip \
     --disable-install-blobs \
-    --disable-glusterfs \
     --disable-debug-info \
     --disable-bsd-user \
     --disable-werror
