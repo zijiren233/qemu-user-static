@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         targets:
-          # Alpine (musl)
+          # Alpine (musl); 32-bit host targets are not supported by QEMU 11
           - platform: linux/amd64
             image: amd64/alpine:latest
             name: linux-x86_64-musl
@@ -26,10 +26,6 @@ jobs:
           - platform: linux/arm64
             image: arm64v8/alpine:latest
             name: linux-aarch64-musl
-            runner: ubuntu-24.04-arm
-          - platform: linux/arm/v7
-            image: arm32v7/alpine:latest
-            name: linux-armv7-musl
             runner: ubuntu-24.04-arm
           - platform: linux/ppc64le
             image: ppc64le/alpine:latest
@@ -137,10 +133,6 @@ jobs:
             artifact: linux-aarch64-musl
             platform: linux/arm64
             runner: ubuntu-24.04-arm
-          - name: linux-armv7-musl
-            artifact: linux-armv7-musl
-            platform: linux/arm/v7
-            runner: ubuntu-24.04-arm
           - name: linux-ppc64le-musl
             artifact: linux-ppc64le-musl
             platform: linux/ppc64le
@@ -247,7 +239,7 @@ jobs:
           IS_RC="${{ steps.version.outputs.is_rc }}"
 
           # Use version-prefixed image tags (these are always created by docker job)
-          MUSL_IMAGES="${REPO}:${VERSION}-linux-x86_64-musl ${REPO}:${VERSION}-linux-aarch64-musl ${REPO}:${VERSION}-linux-armv7-musl ${REPO}:${VERSION}-linux-ppc64le-musl ${REPO}:${VERSION}-linux-riscv64-musl ${REPO}:${VERSION}-linux-s390x-musl"
+          MUSL_IMAGES="${REPO}:${VERSION}-linux-x86_64-musl ${REPO}:${VERSION}-linux-aarch64-musl ${REPO}:${VERSION}-linux-ppc64le-musl ${REPO}:${VERSION}-linux-riscv64-musl ${REPO}:${VERSION}-linux-s390x-musl"
           GNU_IMAGES="${REPO}:${VERSION}-linux-x86_64-gnu ${REPO}:${VERSION}-linux-aarch64-gnu"
 
           # Create version-specific manifests (for both rc and non-rc)
@@ -262,7 +254,7 @@ jobs:
 
           # Only create latest/musl/gnu and unversioned arch tags for non-rc versions
           if [[ "${IS_RC}" == "false" ]]; then
-            MUSL_UNVERSIONED="${REPO}:linux-x86_64-musl ${REPO}:linux-aarch64-musl ${REPO}:linux-armv7-musl ${REPO}:linux-ppc64le-musl ${REPO}:linux-riscv64-musl ${REPO}:linux-s390x-musl"
+            MUSL_UNVERSIONED="${REPO}:linux-x86_64-musl ${REPO}:linux-aarch64-musl ${REPO}:linux-ppc64le-musl ${REPO}:linux-riscv64-musl ${REPO}:linux-s390x-musl"
             GNU_UNVERSIONED="${REPO}:linux-x86_64-gnu ${REPO}:linux-aarch64-gnu"
 
             for tag in latest musl; do
